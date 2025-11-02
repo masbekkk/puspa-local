@@ -1,0 +1,50 @@
+name: local_flora_app
+description: A Flutter app for learning about local flora through AR experiences and interactive quizzes.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.4.9
+
+  # QR Code Scanning
+  mobile_scanner: ^5.2.3
+
+  # WebView
+  webview_flutter: ^4.4.2
+  webview_flutter_web: ^0.2.2+4  # Web platform support for webview_flutter
+
+  # Animations
+  lottie: ^3.1.0
+
+  # Local Database
+  sqflite: ^2.3.3+1
+  path: ^1.8.3
+
+  # HTTP Requests
+  http: ^1.2.0
+
+  # Network Discovery
+  network_info_plus: ^5.0.0
+  socket_io_client: ^2.0.3+1
+
+  # Utilities
+  url_launcher: ^6.2.5
+  shared_preferences: ^2.2.3
+  permission_handler: ^11.3.0
+  uuid: ^4.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+

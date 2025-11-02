@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Camera Permission for QR Scanning -->
+	<key>NSCameraUsageDescription</key>
+	<string>This app needs camera access to scan QR codes and view AR content.</string>
+	
+	<!-- ARKit Support -->
+	<key>ARKit</key>
+	<array>
+		<string>ARWorldTracking</string>
+	</array>
+	
+	<!-- Local Network Usage for Multiplayer -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app uses local network for multiplayer quiz competitions.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_floraquiz._tcp</string>
+	</array>
+	
+	<!-- Note: This is an example file. -->
+	<!-- When creating the actual Flutter project, the Info.plist will be generated. -->
+	<!-- Add these keys to ios/Runner/Info.plist after running 'flutter create'. -->
+</dict>
+</plist>
+

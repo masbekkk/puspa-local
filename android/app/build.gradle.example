@@ -1,0 +1,14 @@
+// Example build.gradle configuration
+// Update android/app/build.gradle with these settings:
+
+// Set minimum SDK version
+// android {
+//     defaultConfig {
+//         minSdkVersion 21  // Android 5.0 (Lollipop)
+//         targetSdkVersion 34
+//     }
+// }
+
+// Note: This is an example file showing the required configuration.
+// Update the actual build.gradle file after running 'flutter create'.
+
