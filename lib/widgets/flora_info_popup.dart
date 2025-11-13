@@ -130,6 +130,36 @@ class _FloraInfoPopupState extends State<FloraInfoPopup>
                         const SizedBox(height: 16),
                         const Divider(),
                         const SizedBox(height: 16),
+                        // AR Experience Note
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).primaryColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: Theme.of(context).primaryColor.withOpacity(0.3),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.visibility,
+                                color: Theme.of(context).primaryColor,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'You can interact with the 3D model above by rotating, zooming, and tapping on hotspots.',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                         // Description
                         Text(
                           'Description',
@@ -137,7 +167,9 @@ class _FloraInfoPopupState extends State<FloraInfoPopup>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          widget.flora.description,
+                          widget.flora.description.isEmpty 
+                              ? 'This is a sample flora species for demonstration. In a real application, detailed botanical information would be displayed here.' 
+                              : widget.flora.description,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 16),

@@ -28,13 +28,12 @@ class _WaitingRoomScreenState extends ConsumerState<WaitingRoomScreen> {
     super.initState();
     _currentPlayerId = const Uuid().v4(); // In real app, get from shared preferences
     
-    // Check for socket errors and add dummy players after a delay
-    _socketErrorTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    // Auto-add dummy players in prototype mode if needed
+    _socketErrorTimer = Timer.periodic(const Duration(seconds: 2), (timer) {
       final roomState = ref.read(roomProvider);
       if (roomState.room != null && 
-          roomState.error != null && 
-          roomState.error!.toLowerCase().contains('timeout') &&
           roomState.room!.players.length < 2) {
+        // Auto-add dummy players for prototype mode
         ref.read(roomProvider.notifier).addDummyPlayers(count: 2);
         timer.cancel();
       }
@@ -49,7 +48,7 @@ class _WaitingRoomScreenState extends ConsumerState<WaitingRoomScreen> {
 
   void _leaveRoom() {
     final roomNotifier = ref.read(roomProvider.notifier);
-    roomNotifier.leaveRoom();
+    roomNotifier.leaveRoom(playerId: _currentPlayerId);
     if (mounted) {
       Navigator.popUntil(context, (route) => route.isFirst);
     }
@@ -185,44 +184,43 @@ class _WaitingRoomScreenState extends ConsumerState<WaitingRoomScreen> {
             const SizedBox(height: 24),
             // Host Controls
             if (isHost) ...[
-              // Show error message if socket errors
-              if (roomState.error != null && roomState.error!.toLowerCase().contains('timeout'))
-                Card(
-                  color: Colors.blue.withOpacity(0.1),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.wifi_off, color: Colors.blue),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Using offline mode with dummy players',
-                                style: TextStyle(color: Colors.blue[900], fontWeight: FontWeight.bold),
-                              ),
+              // Prototype mode indicator
+              Card(
+                color: Colors.blue.withOpacity(0.1),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.science, color: Colors.blue),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Prototype Mode - Using dummy data',
+                              style: TextStyle(color: Colors.blue[900], fontWeight: FontWeight.bold),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            ref.read(roomProvider.notifier).addDummyPlayers(count: 2);
-                          },
-                          icon: const Icon(Icons.person_add),
-                          label: const Text('Add Dummy Players'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            foregroundColor: Colors.white,
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          ref.read(roomProvider.notifier).addDummyPlayers(count: 2);
+                        },
+                        icon: const Icon(Icons.person_add),
+                        label: const Text('Add More Dummy Players'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue,
+                          foregroundColor: Colors.white,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-              if (room.players.length < 2 && !(roomState.error?.toLowerCase().contains('timeout') ?? false))
+              ),
+              if (room.players.length < 2)
                 Card(
                   color: Colors.orange.withOpacity(0.1),
                   child: Padding(

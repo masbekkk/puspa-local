@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Local Flora Learning',
+                    'AR-PUSPA',
                     style: Theme.of(context).textTheme.displayMedium?.copyWith(
                           color: AppTheme.white,
                           fontWeight: FontWeight.bold,
