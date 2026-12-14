@@ -1,200 +1,129 @@
-# Local Flora Learning App 🌿
+﻿# AR-PUSPA
 
-An educational Flutter mobile application that enables users to learn about local flora through interactive AR experiences, quizzes, and competitive gameplay.
+AR-PUSPA is a Flutter learning app for exploring plants through QR codes, web-based AR content, plant information, and quizzes. This repository currently uses sample plant data and an offline multiplayer prototype.
 
-## ✨ Features
+## First run
 
-### Phase 1: MVP Core Features ✅
-- **QR Code Scanning** - Scan QR codes to access AR content with camera permissions
-- **AR Visualization** - View 3D AR content of flora through WebView with ARKit/ARCore support
-- **Flora Information Pop-up** - Learn about plants with detailed information (name, scientific name, health benefits, habitat)
-- **Horizontal Navigation** - Swipe between AR view and Quiz sections
-- **Basic Quiz** - Multiple question types (multiple choice, multiple answer, true/false) with answer validation
+### What you need
 
-### Phase 2: Enhanced Quiz ✅
-- **Animated Feedback** - Success animations with confetti, error animations with shake effects
-- **Enhanced Scoring** - Point-based system with bonus points for consecutive correct answers
-- **Streak Tracking** - Track consecutive correct answers for gamification
-- **Detailed Results** - Comprehensive quiz results with accuracy, points, and performance metrics
+- Flutter SDK with Dart `>=3.3.0 <4.0.0` (see `pubspec.yaml`).
+- Android Studio and the Android SDK for Android development.
+- A physical Android phone with USB debugging enabled for testing QR scanning.
+- For iOS: a Mac with Xcode, CocoaPods, and an iPhone. See the iOS setup note below before testing the camera.
+- Internet access to download dependencies and load external web content.
 
-### Phase 3: Multiplayer Features ✅
-- **Room Creation** - Create multiplayer quiz rooms with customizable settings
-- **Room Joining** - Join rooms via room code or browse available rooms
-- **Local Network Discovery** - Discover and connect to rooms on local network
-- **Real-time Synchronization** - Socket.IO-based real-time communication
-- **Leaderboard** - Real-time leaderboard with rankings and score tracking
-- **Player Management** - Username selection, player list, join/leave events
+### Start the app
 
-### Phase 4: Polish & Optimization ✅
-- **UI/UX Refinements** - Consistent design system, smooth animations, improved navigation
-- **Error Handling** - User-friendly error messages and retry mechanisms
-- **Loading States** - Progress indicators and skeleton screens
-- **Responsive Design** - Support for different screen sizes and orientations
+Open a terminal in the repository folder (`puspa-local`) and run:
 
-## Project Structure
-
-```
-local_flora_app/
-├── lib/
-│   ├── main.dart              # App entry point
-│   ├── models/                # Data models
-│   ├── screens/               # Screen widgets
-│   ├── widgets/               # Reusable UI components
-│   ├── services/              # Business logic services
-│   ├── providers/             # Riverpod state management
-│   ├── utils/                 # Helper functions
-│   └── constants/             # App constants (routes, themes)
-├── ios/                       # iOS-specific configuration
-├── android/                   # Android-specific configuration
-├── PRD.md                     # Product Requirements Document
-├── PLAN.md                    # Implementation Plan
-└── AGENTS.md                  # AI Agent Guidelines
+```sh
+flutter doctor
+flutter pub get
+flutter devices
+flutter run -d <device-id>
 ```
 
-## 🚀 Getting Started
+Replace `<device-id>` with an ID shown by `flutter devices`. If only one device is connected, you can use `flutter run`.
 
-### Prerequisites
+Resolve any Flutter or Android toolchain issues reported by `flutter doctor` first. For an Android phone, enable Developer options and USB debugging, connect it by USB, and accept the debugging prompt.
 
-- Flutter SDK (>=3.0.0)
-- Dart SDK (>=3.0.0)
-- iOS: Xcode 12+ (for iOS development, ARKit support requires iOS 12+)
-- Android: Android Studio (for Android development, ARCore support recommended)
-- Device with camera for QR scanning
-- AR-capable device (optional, for full AR experience)
+The app opens on the home screen. No account, API key, database setup, or backend server is needed for the sample plant and offline room flows.
 
-### Installation
+### Platform notes
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd local_flora_app
-   ```
+- **Android:** Camera and internet permissions are already declared in `android/app/src/main/AndroidManifest.xml`. Allow camera access when prompted in the app.
+- **iOS:** The checked-in `ios/Runner/Info.plist` still needs an `NSCameraUsageDescription` entry before camera testing. Complete the `permission_handler` iOS camera configuration and configure signing in Xcode. This checkout also has no `ios/Podfile`; finish the Flutter iOS/CocoaPods setup on a Mac before running on an iPhone.
+- **Web/desktop:** Use Android or iOS for the scan and WebView flow. The web WebView implementation is currently disabled in `lib/main.dart` and `pubspec.yaml`.
 
-2. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
+## Features
 
-3. Configure platform-specific settings:
-   - **iOS**: Update `ios/Runner/Info.plist` with camera and network permissions (see `ios/Runner/Info.plist.example`)
-   - **Android**: Update `android/app/src/main/AndroidManifest.xml` with permissions (see `android/app/src/main/AndroidManifest.xml.example`)
+- QR scanning with camera permission prompts and invalid-code messages.
+- An embedded WebView for opening plant content URLs.
+- A dismissible plant information popup with common name, scientific name, description, health benefits, and habitat.
+- **AR View** and **Quiz** tabs for matched plants.
+- Multiple-choice, multiple-answer, and true/false sample questions.
+- Animated answer feedback, streak bonuses, and a quiz results screen.
+- Prototype competition screens: create/join rooms, room codes, player lists, and sample leaderboards.
+- Light and dark themes based on the device setting.
 
-4. Run the app:
-   ```bash
-   flutter run
-   ```
+## Try your first scan
 
-### Platform Setup
+1. Create a QR code containing one of the exact URLs below. Display it on another screen or print it.
+2. Open the app and select the scan action from the home screen or bottom navigation.
+3. Allow camera access and point the camera at the QR code.
+4. For a matched plant, the app opens the **AR View** and **Quiz** tabs. Tap **Quiz** to try the questions.
 
-See `SETUP.md` for detailed platform-specific configuration instructions.
+| QR code text | Matched plant | Sample questions |
+| --- | --- | --- |
+| `https://example.com/ar/rose` | Rose (*Rosa damascena*) | 3 |
+| `https://example.com/ar/lavender` | Lavender (*Lavandula angustifolia*) | 2 |
+| `https://example.com/ar/ginger` | Ginger (*Zingiber officinale*) | 2 |
 
-## Development
+These are placeholder URLs used for matching the built-in data. They do not provide working AR scenes. A WebView error or missing AR content at these addresses does not mean the QR lookup failed. You can select the **Quiz** tab independently of the external page loading.
 
-This project follows the implementation plan outlined in `PLAN.md`. Development is organized into phases:
+## What happens after a scan?
 
-1. **Phase 1: MVP Core Features** - QR scanning, AR WebView, Flora pop-up, Basic quiz
-2. **Phase 2: Enhanced Quiz** - Animated feedback, Multiple question types
-3. **Phase 3: Multiplayer Features** - Room creation, Network discovery, Leaderboard
-4. **Phase 4: Polish & Optimization** - UI/UX refinements, Performance, Testing
+The QR code contains an HTTP or HTTPS URL. The app looks up that URL in `FloraService`; it does not identify a plant from a camera image or fetch plant details from an API.
 
-See `PLAN.md` for detailed implementation steps and checklists.
+| Scan result | App behavior |
+| --- | --- |
+| URL matches a sample plant | Opens the plant content screen with **AR View** and **Quiz** tabs. The WebView loads the plant's configured content URL. |
+| HTTP/HTTPS URL has no plant match | Opens that URL directly in the WebView, without a matched plant popup or plant quiz. |
+| Plain text or an unsupported URL scheme | Shows an **Invalid QR Code** dialog and allows another scan. |
+| Camera access is denied | Explains that camera access is required and offers an **Open Settings** action. |
 
-## Documentation
+For a matched plant, the information popup is triggered after the WebView reports that the page has finished loading. Dismiss it to continue viewing the page, or use its quiz action. Switch sections using the tab buttons; horizontal swiping is disabled so touches reach the WebView.
 
-- `PRD.md` - Complete product requirements and specifications
-- `PLAN.md` - Step-by-step implementation plan
-- `AGENTS.md` - Guidelines for AI agents working on this project
+AR rendering depends on the hosted page, WebView support, permissions, and device capabilities. The app's **AR Active** label reflects page loading; it does not verify that an AR session is running.
 
-## 🛠 Tech Stack
+## Quizzes and results
 
-- **Framework:** Flutter 3.0+ (Dart)
-- **State Management:** Riverpod 2.4+
-- **QR Scanning:** mobile_scanner 5.2+
-- **WebView:** webview_flutter 4.4+ (AR/WebXR support)
-- **Animations:** lottie 3.1+ (custom animations also implemented)
-- **Database:** sqflite 2.3+ (for offline data storage)
-- **Networking:** socket_io_client 2.0+ (real-time multiplayer)
-- **Network Discovery:** network_info_plus 5.0+
-- **Permissions:** permission_handler 11.3+
-- **Utilities:** uuid, shared_preferences, url_launcher
+Each sample plant has its own questions. Select an answer (or all applicable answers for a multiple-answer question), submit it, and continue through the quiz. Feedback includes correctness and an explanation where available.
 
-## Platform Requirements
+A correct answer earns 10 points plus 2 points for each preceding answer in the current correct streak. For example, three consecutive correct answers earn 10, 12, and 14 points. A wrong answer earns 0 points and resets the streak. The results screen summarizes the score, accuracy, and timing.
 
-- **iOS:** 12.0+ (ARKit support recommended)
-- **Android:** API 21+ (ARCore support recommended)
+## Competition mode
 
-## 📱 Usage
+Open **Competition Options**, then choose **Create Room** or **Join Room** to explore the room screens.
 
-### QR Code Scanning
-1. Tap "Scan QR Code" on home screen
-2. Grant camera permission if prompted
-3. Point camera at QR code containing flora AR content URL
-4. App automatically navigates to AR view
+The default mode is an offline prototype with room state held in app memory. It can add dummy players, and starting a room quiz currently opens a generated sample leaderboard. Room codes do not connect separate devices in this mode.
 
-### AR Experience
-1. After scanning QR code, AR content loads in WebView
-2. Flora information pop-up appears automatically
-3. Swipe horizontally to access quiz section
+Socket.IO and network service code exists, but a complete synchronized multiplayer quiz is still unfinished. A shared Wi-Fi connection alone does not enable it; a compatible server and further integration are required.
 
-### Quiz
-1. Navigate to quiz section from AR view
-2. Answer questions (multiple choice, multiple answer, or true/false)
-3. View animated feedback (success/error)
-4. Track your score and streak
-5. View detailed results at completion
+## How the project works
 
-### Multiplayer
-1. Tap "Create Room" to host a multiplayer quiz
-2. Set room name, max players, question count, and time limits
-3. Share room code with other players
-4. Players tap "Join Room" and enter room code
-5. Host starts quiz when ready
-6. Compete in real-time with leaderboard updates
+```text
+Home -> QR scanner -> URL validation -> FloraService lookup
+  Matched plant -> AR View / Quiz tabs -> Quiz results
+  Unmatched URL -> WebView only
 
-## 📚 Documentation
-
-- **PRD.md** - Complete product requirements and specifications
-- **PLAN.md** - Detailed step-by-step implementation plan with checklists
-- **AGENTS.md** - Guidelines for AI agents working on this project
-- **SETUP.md** - Platform-specific setup instructions
-- **PROJECT_STRUCTURE.md** - Project organization and architecture
-
-## 🧪 Testing
-
-The app includes:
-- Unit tests for business logic
-- Widget tests for UI components
-- Integration tests for feature flows
-
-Run tests with:
-```bash
-flutter test
+Competition -> Create / Join room -> Prototype waiting room -> Sample leaderboard
 ```
 
-## 🎯 Development Status
+Flutter builds the screens, Riverpod manages quiz and room state, `mobile_scanner` reads QR codes, and `webview_flutter` opens external content. Plant details and sample quizzes are defined in Dart. Database persistence and API-backed plant data are not implemented yet.
 
-✅ **Phase 1: MVP Core Features** - Complete
-✅ **Phase 2: Enhanced Quiz** - Complete  
-✅ **Phase 3: Multiplayer Features** - Complete
-✅ **Phase 4: Polish & Optimization** - Complete
+| Location | Purpose |
+| --- | --- |
+| `lib/main.dart` | App entry point and Riverpod scope |
+| `lib/constants/` | Routes and theme |
+| `lib/screens/` | Home, scanning, content, quiz, and competition screens |
+| `lib/models/` | Plant, question, player, room, and leaderboard models |
+| `lib/providers/` | Shared services and quiz/room state |
+| `lib/services/flora_service.dart` | Sample plant data, questions, and URL matching |
+| `lib/services/prototype_room_service.dart` | Offline room prototype |
+| `lib/widgets/` | Popups, animations, navigation, and reusable UI |
+| `android/`, `ios/` | Native platform configuration |
 
-All phases from the implementation plan are complete and ready for testing.
+To connect a real plant experience, update the plant data and URL mapping in `lib/services/flora_service.dart`, supply a hosted content URL, and create a QR code for that URL. The hosted page must provide the actual 3D/AR experience.
 
-## 🤝 Contributing
+## Troubleshooting
 
-This project follows the architecture and patterns defined in:
-- `AGENTS.md` - Development guidelines
-- `PLAN.md` - Implementation structure
-- Flutter best practices
+- **Phone not listed:** Check USB debugging, accept the phone's authorization prompt, and run `flutter devices` again.
+- **Camera denied:** Enable camera access in the phone's app settings, then reopen the scanner.
+- **Plant quiz missing:** Use one of the sample URLs above, or add the plant and its questions to `FloraService`.
+- **Web content fails:** Check the phone's internet connection and the content URL. The sample `example.com` paths are placeholders.
+- **Room cannot be joined from another phone:** The default room service is an in-memory prototype, so rooms are not shared across devices.
 
-## 📝 Notes
+For development checks, use `flutter analyze` and `flutter test`. The existing `test/widget_test.dart` is still the starter counter test and references `MyApp`, while the app class is `LocalFloraApp`; it needs updating before it can validate this app.
 
-- **AR Content**: Requires WebXR-compatible AR content served via URLs
-- **Multiplayer**: Requires all devices on same local network (Wi-Fi)
-- **Server**: Multiplayer functionality requires a Socket.IO server (see NetworkService for integration)
-
-## 📄 License
-
-[To be determined]
-
-# puspa-local
+See [PRD.md](PRD.md) for product requirements, [PLAN.md](PLAN.md) for the implementation plan, and [AGENTS.md](AGENTS.md) for contribution guidelines. These planning documents include intended features beyond the current prototype.
