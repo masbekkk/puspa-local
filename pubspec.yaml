@@ -1,24 +1,24 @@
 name: local_flora_app
-description: A Flutter app for learning about local flora through AR experiences and interactive quizzes.
+description: AR-PUSPA - An educational app for learning about local flora through AR experiences and interactive quizzes.
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
   # State Management
-  flutter_riverpod: ^2.4.9
+  flutter_riverpod: ^2.6.1  # Updated to latest v2.x
 
   # QR Code Scanning
   mobile_scanner: ^5.2.3
 
   # WebView
   webview_flutter: ^4.4.2
-  webview_flutter_web: ^0.2.2+4  # Web platform support for webview_flutter
+  # webview_flutter_web: ^0.2.2+4  # Temporarily removed - causing build issues
 
   # Animations
   lottie: ^3.1.0
@@ -31,20 +31,34 @@ dependencies:
   http: ^1.2.0
 
   # Network Discovery
-  network_info_plus: ^5.0.0
+  network_info_plus: ^5.0.3  # Updated to latest v5.x
   socket_io_client: ^2.0.3+1
 
   # Utilities
   url_launcher: ^6.2.5
   shared_preferences: ^2.2.3
-  permission_handler: ^11.3.0
+  permission_handler: ^11.4.0  # Updated to latest v11.x
   uuid: ^4.3.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.1
+  flutter_lints: ^3.0.2  # Updated to latest v3.x
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
+
+# App Icon Configuration
+# Place your icon image at: assets/app_icon.png
+# Then run: flutter pub run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/app_icon.jpg"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/app_icon.jpg"
+
 

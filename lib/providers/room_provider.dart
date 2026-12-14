@@ -5,6 +5,7 @@ import 'package:local_flora_app/models/quiz_room.dart';
 import 'package:local_flora_app/models/player.dart';
 import 'package:local_flora_app/services/network_service.dart';
 import 'package:local_flora_app/services/multiplayer_quiz_data_service.dart';
+import 'package:local_flora_app/services/prototype_room_service.dart';
 import 'package:uuid/uuid.dart';
 
 /// Room state for multiplayer quiz
@@ -52,12 +53,17 @@ class RoomNotifier extends StateNotifier<RoomState> {
   }
 
   void _setupListeners() {
+    // Only set up network listeners if not in prototype mode
+    // For prototype mode, we use PrototypeRoomService which doesn't need listeners
     _roomUpdateSubscription = _networkService.roomUpdates.listen((room) {
-      state = state.copyWith(room: room);
+      // Only update if we're not using prototype mode
+      if (state.error == null || !state.error!.toLowerCase().contains('prototype')) {
+        state = state.copyWith(room: room);
+      }
     });
 
     _playerJoinedSubscription = _networkService.playerJoined.listen((player) {
-      if (state.room != null) {
+      if (state.room != null && (state.error == null || !state.error!.toLowerCase().contains('prototype'))) {
         final updatedPlayers = List<Player>.from(state.room!.players)
           ..add(player);
         final updatedRoom = state.room!.copyWith(players: updatedPlayers);
@@ -66,7 +72,7 @@ class RoomNotifier extends StateNotifier<RoomState> {
     });
 
     _playerLeftSubscription = _networkService.playerLeft.listen((playerId) {
-      if (state.room != null) {
+      if (state.room != null && (state.error == null || !state.error!.toLowerCase().contains('prototype'))) {
         final updatedPlayers = state.room!.players
             .where((p) => p.playerId != playerId)
             .toList();
@@ -75,17 +81,17 @@ class RoomNotifier extends StateNotifier<RoomState> {
       }
     });
 
+    // Ignore socket errors in prototype mode
     _errorSubscription = _networkService.errors.listen((error) {
-      // When socket errors occur, add dummy players for prototyping
-      if (state.room != null && error.toLowerCase().contains('timeout')) {
-        _addDummyPlayersIfNeeded();
+      // Only show errors if not in prototype mode
+      if (state.error == null || !state.error!.toLowerCase().contains('prototype')) {
+        state = state.copyWith(error: error);
       }
-      state = state.copyWith(error: error);
     });
   }
 
   /// Create a room
-  /// For prototyping: Uses dummy data if server connection fails
+  /// For prototyping: Uses fully offline prototype service (no socket dependencies)
   Future<void> createRoom({
     required String roomName,
     required String hostId,
@@ -93,53 +99,37 @@ class RoomNotifier extends StateNotifier<RoomState> {
     required int questionCount,
     int? timeLimitPerQuestion,
     String? serverUrl,
-    bool useDummyData = true, // Enable dummy data for prototyping
+    bool usePrototypeMode = true, // Use fully offline prototype mode (no sockets)
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
+    // Use prototype mode (fully offline, no sockets)
+    if (usePrototypeMode) {
+      final room = PrototypeRoomService.createRoom(
+        roomName: roomName,
+        hostId: hostId,
+        maxPlayers: maxPlayers,
+        questionCount: questionCount,
+        timeLimitPerQuestion: timeLimitPerQuestion,
+        hostUsername: 'Host',
+      );
+      
+      state = state.copyWith(
+        room: room,
+        isLoading: false,
+        isHost: true,
+        error: null,
+      );
+      return;
+    }
+
+    // Original network-based code (kept for future use)
     try {
-      // Try to initialize connection
-      bool connectionSuccess = false;
-      try {
-        if (!_networkService.isConnected) {
-          final url = serverUrl ?? 'http://192.168.0.100:3000';
-          await _networkService.initialize(url);
-          connectionSuccess = _networkService.isConnected;
-        } else {
-          connectionSuccess = true;
-        }
-      } catch (e) {
-        debugPrint('Network connection failed: $e');
-        connectionSuccess = false;
+      if (!_networkService.isConnected) {
+        final url = serverUrl ?? 'http://192.168.0.100:3000';
+        await _networkService.initialize(url);
       }
 
-      // If connection failed and dummy data is enabled, create local room
-      if (!connectionSuccess && useDummyData) {
-        final dummyRoom = MultiplayerQuizDataService.createDummyRoom(
-          roomId: const Uuid().v4(),
-          roomName: roomName,
-          hostId: hostId,
-          hostUsername: 'Host',
-          maxPlayers: maxPlayers,
-          questionCount: questionCount,
-        );
-        
-        // Set network service host flag for offline mode
-        // This ensures startQuiz() checks pass
-        _networkService.setHostStatus(true);
-        // Set current room ID for offline mode
-        _networkService.setCurrentRoomId(dummyRoom.roomId);
-        
-        state = state.copyWith(
-          room: dummyRoom,
-          isLoading: false,
-          isHost: true,
-          error: 'Using offline mode with dummy data. Server connection failed.',
-        );
-        return;
-      }
-
-      // Try to create room via network service
       final roomId = await _networkService.createRoom(
         roomName: roomName,
         hostId: hostId,
@@ -148,53 +138,73 @@ class RoomNotifier extends StateNotifier<RoomState> {
         timeLimitPerQuestion: timeLimitPerQuestion,
       );
 
-      // Room will be updated via stream listener
       state = state.copyWith(
         isLoading: false,
         isHost: true,
       );
     } catch (e) {
-      // Fallback to dummy data if network fails
-      if (useDummyData) {
-        final dummyRoom = MultiplayerQuizDataService.createDummyRoom(
-          roomId: const Uuid().v4(),
-          roomName: roomName,
-          hostId: hostId,
-          hostUsername: 'Host',
-          maxPlayers: maxPlayers,
-          questionCount: questionCount,
-        );
-        
-        // Set network service host flag and room ID for offline mode
-        _networkService.setHostStatus(true);
-        _networkService.setCurrentRoomId(dummyRoom.roomId);
-        
-        state = state.copyWith(
-          room: dummyRoom,
-          isLoading: false,
-          isHost: true,
-          error: 'Using offline mode with dummy data. Server connection failed.',
-        );
-      } else {
-        state = state.copyWith(
-          isLoading: false,
-          error: e.toString(),
-        );
-      }
+      // Fallback to prototype mode
+      final room = PrototypeRoomService.createRoom(
+        roomName: roomName,
+        hostId: hostId,
+        maxPlayers: maxPlayers,
+        questionCount: questionCount,
+        timeLimitPerQuestion: timeLimitPerQuestion,
+      );
+      
+      state = state.copyWith(
+        room: room,
+        isLoading: false,
+        isHost: true,
+        error: 'Using prototype mode (fully offline).',
+      );
     }
   }
 
-  /// Join a room
+  /// Join a room (fully offline prototype mode)
   Future<void> joinRoom({
     required String roomId,
     required String playerId,
     required String username,
     String? serverUrl,
+    bool usePrototypeMode = true, // Use fully offline prototype mode
   }) async {
     state = state.copyWith(isLoading: true, error: null);
 
+    // Use prototype mode (fully offline, no sockets)
+    if (usePrototypeMode) {
+      final success = PrototypeRoomService.joinRoom(
+        roomId: roomId,
+        playerId: playerId,
+        username: username,
+      );
+      
+      if (success) {
+        final room = PrototypeRoomService.getCurrentRoom();
+        if (room != null) {
+          state = state.copyWith(
+            room: room,
+            isLoading: false,
+            isHost: PrototypeRoomService.isHost(playerId),
+            error: null,
+          );
+        } else {
+          state = state.copyWith(
+            isLoading: false,
+            error: 'Room not found or full',
+          );
+        }
+      } else {
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Failed to join room. Room may be full or not found.',
+        );
+      }
+      return;
+    }
+
+    // Original network-based code (kept for future use)
     try {
-      // Initialize connection if needed
       if (!_networkService.isConnected) {
         final url = serverUrl ?? 'http://192.168.0.100:3000';
         await _networkService.initialize(url);
@@ -219,8 +229,16 @@ class RoomNotifier extends StateNotifier<RoomState> {
   }
 
   /// Leave room
-  void leaveRoom() {
-    _networkService.leaveRoom();
+  void leaveRoom({String? playerId}) {
+    if (state.room != null && playerId != null) {
+      PrototypeRoomService.leaveRoom(playerId);
+      final updatedRoom = PrototypeRoomService.getCurrentRoom();
+      if (updatedRoom != null) {
+        state = state.copyWith(room: updatedRoom);
+        return;
+      }
+    }
+    PrototypeRoomService.clearRoom();
     state = RoomState();
   }
 
@@ -233,15 +251,11 @@ class RoomNotifier extends StateNotifier<RoomState> {
     
     // Add dummy players if we have less than 2 players
     if (currentPlayerCount < 2 && maxPlayers >= 2) {
-      final dummyPlayers = MultiplayerQuizDataService.getDummyPlayers(
-        count: (2 - currentPlayerCount).clamp(1, 5),
-      );
-      
-      final updatedPlayers = List<Player>.from(state.room!.players)
-        ..addAll(dummyPlayers);
-      
-      final updatedRoom = state.room!.copyWith(players: updatedPlayers);
-      state = state.copyWith(room: updatedRoom);
+      PrototypeRoomService.addDummyPlayers(count: 2 - currentPlayerCount);
+      final updatedRoom = PrototypeRoomService.getCurrentRoom();
+      if (updatedRoom != null) {
+        state = state.copyWith(room: updatedRoom);
+      }
     }
   }
 
@@ -249,12 +263,11 @@ class RoomNotifier extends StateNotifier<RoomState> {
   void addDummyPlayers({int count = 2}) {
     if (state.room == null) return;
     
-    final dummyPlayers = MultiplayerQuizDataService.getDummyPlayers(count: count);
-    final updatedPlayers = List<Player>.from(state.room!.players)
-      ..addAll(dummyPlayers);
-    
-    final updatedRoom = state.room!.copyWith(players: updatedPlayers);
-    state = state.copyWith(room: updatedRoom);
+    PrototypeRoomService.addDummyPlayers(count: count);
+    final updatedRoom = PrototypeRoomService.getCurrentRoom();
+    if (updatedRoom != null) {
+      state = state.copyWith(room: updatedRoom);
+    }
   }
 
   /// Start quiz (host only)
@@ -267,25 +280,15 @@ class RoomNotifier extends StateNotifier<RoomState> {
       throw Exception('Need at least 2 players to start quiz');
     }
     
-    // If not connected to network or using dummy data, use offline mode
-    final isOfflineMode = !_networkService.isConnected || 
-                          state.error?.toLowerCase().contains('timeout') == true ||
-                          state.error?.toLowerCase().contains('offline') == true;
-    
-    if (isOfflineMode) {
-      // Offline mode: just update room status locally
-      final updatedRoom = state.room!.copyWith(status: RoomStatus.inProgress);
-      state = state.copyWith(room: updatedRoom);
-    } else {
-      // Online mode: use network service
-      try {
-        _networkService.startQuiz();
-      } catch (e) {
-        // If network fails, fall back to offline mode
-        debugPrint('Network startQuiz failed, using offline mode: $e');
-        final updatedRoom = state.room!.copyWith(status: RoomStatus.inProgress);
+    // Use prototype service (fully offline, no sockets)
+    final success = PrototypeRoomService.startQuiz();
+    if (success) {
+      final updatedRoom = PrototypeRoomService.getCurrentRoom();
+      if (updatedRoom != null) {
         state = state.copyWith(room: updatedRoom);
       }
+    } else {
+      throw Exception('Failed to start quiz');
     }
   }
 

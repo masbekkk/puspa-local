@@ -9,7 +9,7 @@
     <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
     
     <application
-        android:label="Local Flora Learning"
+        android:label="AR-PUSPA"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:networkSecurityConfig="@xml/network_security_config">
